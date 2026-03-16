@@ -1,7 +1,7 @@
 # Remove an Entry from the Library
 
 ## Context
-The user wants to remove a skill, agent, or prompt from the library catalog and optionally delete the local copy.
+The user wants to remove a skill, agent, prompt, or plugin from the library catalog and optionally delete the local copy.
 
 ## Input
 The user provides a skill name or description.
@@ -17,17 +17,18 @@ git pull
 
 ### 2. Find the Entry
 - Read `library.yaml`
-- Search across all sections for the matching entry
-- Determine the type (skill, agent, or prompt)
+- Search across all sections (`library.skills`, `library.agents`, `library.prompts`, `library.plugins`) for the matching entry
+- Determine the type (skill, agent, prompt, or plugin)
 - If no match, tell the user the item wasn't found in the catalog
 
 ### 3. Confirm with User
 Show the entry details and ask:
 - "Remove **<name>** from the library catalog?"
 - If installed locally, also ask: "Also delete the local copy at `<path>`?"
+- For plugins: "This plugin may have installed dependencies and environment variables. Removing the local copy won't clean those up automatically."
 
 ### 4. Remove from library.yaml
-- Remove the entry from the appropriate section (`library.skills`, `library.agents`, or `library.prompts`)
+- Remove the entry from the appropriate section (`library.skills`, `library.agents`, `library.prompts`, or `library.plugins`)
 - If other entries depend on this one (via `requires`), warn the user before proceeding
 
 ### 5. Delete Local Copy (if requested)
@@ -38,6 +39,7 @@ If the user confirmed local deletion:
   ```bash
   rm -rf <target_directory>/<name>
   ```
+- For plugins: suggest the user review and remove any environment variables that were configured for this plugin.
 
 ### 6. Commit and Push
 ```bash
