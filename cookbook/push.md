@@ -10,11 +10,11 @@ The user provides a skill name or description.
 
 ### 1. Find the Entry
 - Read `library.yaml`
-- Search across all sections for the matching entry
+- Search across all sections (`library.skills`, `library.agents`, `library.prompts`, `library.plugins`) for the matching entry
 - If no match, tell the user the item wasn't found in the catalog
 
 ### 2. Locate the Local Copy
-- Check the default directory for the type (from `default_dirs`)
+- Check the default directory for the type (from `default_dirs`, including `default_dirs.plugins` for plugins)
 - Check the global directory
 - If found in multiple places, ask which one to push
 - If not found locally, tell the user there's nothing to push
@@ -23,6 +23,7 @@ The user provides a skill name or description.
 
 **If source is a local path:**
 - Compare the local installed copy with the source
+- For plugins: directory-to-directory comparison (no parent-of-file indirection)
 - If the source has been modified since last pull, warn the user:
   "The source has changes that aren't in your local copy. Pushing will overwrite them. Continue?"
 
@@ -33,6 +34,7 @@ The user provides a skill name or description.
   git clone --depth 1 --branch <branch> <clone_url> "$tmp_dir"
   ```
 - Compare the skill directory in the clone with the local copy
+- For plugins: compare the directory itself (not parent-of-file)
 - If they differ AND the remote has changes not in the local copy, warn about conflict
 - Ask the user to resolve before continuing
 
@@ -51,14 +53,20 @@ The user provides a skill name or description.
   tmp_dir=$(mktemp -d)
   git clone --depth 1 --branch <branch> <clone_url> "$tmp_dir"
   ```
-- Remove the old skill directory in the clone:
+- Remove the old directory in the clone (ensures deletions propagate):
   ```bash
   rm -rf "$tmp_dir/<skill_path_in_repo>"
   ```
 - Copy the local version into the clone:
-  ```bash
-  cp -R <local_directory>/ "$tmp_dir/<skill_path_in_repo>/"
-  ```
+  - For skills/agents/prompts:
+    ```bash
+    cp -R <local_directory>/ "$tmp_dir/<skill_path_in_repo>/"
+    ```
+  - For plugins (exclude build artifacts):
+    ```bash
+    rsync -a --exclude '.venv' --exclude 'node_modules' --exclude '.env' --exclude '__pycache__' <local_directory>/ "$tmp_dir/<dir_path>/"
+    ```
+    **NEVER push `.env` to the source — it contains secrets. Only `.env.example` belongs in repos.**
 - Stage ONLY the relevant changes:
   ```bash
   cd "$tmp_dir"
