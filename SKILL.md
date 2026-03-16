@@ -1,12 +1,12 @@
 ---
 name: library
-description: Private skill distribution system. Use when the user wants to install, use, add, push, remove, sync, list, or search for skills, agents, or prompts from their private library catalog. Triggers on /library commands or mentions of library, skill distribution, or agentic management.
+description: Private skill distribution system. Use when the user wants to install, use, add, push, remove, sync, list, or search for skills, agents, prompts, or plugins from their private library catalog. Triggers on /library commands or mentions of library, skill distribution, or agentic management.
 argument-hint: [command or prompt] [name or details]
 ---
 
 # The Library
 
-A meta-skill for private-first distribution of agentics (skills, agents, and prompts) across agents, devices, and teams.
+A meta-skill for private-first distribution of agentics (skills, agents, prompts, and plugins) across agents, devices, and teams.
 
 ## Variables
 
@@ -18,7 +18,7 @@ A meta-skill for private-first distribution of agentics (skills, agents, and pro
 
 ## How It Works
 
-The Library is a catalog of references to your agentics. The `library.yaml` file points to where skills, agents, and prompts live (local filesystem or GitHub repos). Nothing is fetched until you ask for it.
+The Library is a catalog of references to your agentics. The `library.yaml` file points to where skills, agents, prompts, and plugins live (local filesystem or GitHub repos). Nothing is fetched until you ask for it.
 
 **The `library.yaml` is a catalog, not a manifest.** Entries define what's *available* — not what gets installed. You pull specific items on demand with `/library use <name>`.
 
@@ -42,7 +42,7 @@ Each command has a detailed step-by-step guide. **Read the relevant cookbook fil
 | Command | Cookbook                                 | Use When                                                    |
 | ------- | --------------------------------------- | ----------------------------------------------------------- |
 | install | [cookbook/install.md](cookbook/install.md) | First-time setup on a new device                            |
-| add     | [cookbook/add.md](cookbook/add.md)         | User wants to register a new skill/agent/prompt in catalog  |
+| add     | [cookbook/add.md](cookbook/add.md)         | User wants to register a new skill/agent/prompt/plugin in catalog  |
 | use     | [cookbook/use.md](cookbook/use.md)         | User wants to pull or refresh a skill from the catalog      |
 | push    | [cookbook/push.md](cookbook/push.md)       | User improved a skill locally and wants to update the source |
 | remove  | [cookbook/remove.md](cookbook/remove.md)   | User wants to remove an entry from the catalog               |
@@ -62,7 +62,10 @@ The `source` field in `library.yaml` supports these formats (auto-detected):
 
 Both GitHub URL formats are supported. Parse org, repo, branch, and file path from the URL structure. For private repos, use SSH or `GITHUB_TOKEN` for auth automatically.
 
-**Important:** The source points to a specific file (SKILL.md, AGENT.md, or prompt file). We always pull the entire parent directory, not just the file.
+- `/absolute/path/to/plugin-dir/` — local directory containing `.claude-plugin/plugin.json`
+- `https://github.com/org/repo/tree/main/path/to/plugin-dir` — GitHub directory URL
+
+**Important:** For skills/agents/prompts, the source points to a specific file (SKILL.md, AGENT.md, or prompt file). We pull the entire parent directory. For plugins, the source points to the directory itself — we copy it directly.
 
 ## Source Parsing Rules
 
@@ -79,6 +82,14 @@ Both GitHub URL formats are supported. Parse org, repo, branch, and file path fr
 - Clone URL: `https://github.com/<org>/<repo>.git`
 - File location within repo: `<path>`
 
+**Local directory paths** (type is plugin):
+- The path IS the directory to copy. Verify it contains `.claude-plugin/plugin.json`.
+
+**GitHub tree URLs** match `https://github.com/<org>/<repo>/tree/<branch>/<path>`:
+- Parse: `org`, `repo`, `branch`, `dir_path`
+- Clone URL: `https://github.com/<org>/<repo>.git`
+- The `<dir_path>` is the directory to copy (not a parent-of-file — the directory itself)
+
 ## GitHub Workflow
 
 When working with GitHub sources, prefer `gh api` for accessing single files (e.g., reading a SKILL.md to check metadata). For pulling entire skill directories, clone into a temp dir per the steps below.
@@ -88,6 +99,8 @@ When working with GitHub sources, prefer `gh api` for accessing single files (e.
 2. Navigate to the parent directory of the referenced file
 3. Copy that entire directory to the target local directory
 4. The temporary directory is cleaned up automatically
+
+**For plugins:** Copy the referenced directory itself, not the parent. After copying, run post-install conventions (see cookbook/use.md step 5.5).
 
 **Pushing (push):**
 1. Clone the repo with `git clone --depth 1 <clone_url>` into a temporary directory
@@ -103,6 +116,7 @@ The `requires` field uses typed references to avoid ambiguity:
 - `skill:name` — references a skill in the library catalog
 - `agent:name` — references an agent in the library catalog
 - `prompt:name` — references a prompt in the library catalog
+- `plugin:name` — references a plugin in the library catalog
 
 When resolving dependencies: look up each reference in `library.yaml`, fetch all dependencies first (recursively), then fetch the requested item.
 
@@ -121,6 +135,9 @@ default_dirs:
     prompts:
         - default: .claude/commands/
         - global: ~/.claude/commands/
+    plugins:
+        - default: .claude/plugins/
+        - global: ~/.claude/plugins/
 ```
 
 - If the user says "global" or "globally", use the `global` directory.
@@ -187,4 +204,14 @@ library:
     - name: commit-message
       description: Standardized commit message format for all projects
       source: https://github.com/myorg/team-prompts/blob/main/prompts/commit-message.md
+
+  plugins:
+    - name: linear
+      description: Opinionated Linear integration — issue creation, triage, and status updates
+      source: /Users/me/agents/src/linear/
+
+    - name: hubspot-crm
+      description: HubSpot CRM integration via MCP server with expertise system
+      source: https://github.com/myorg/agent-plugins/tree/main/plugins/hubspot
+      requires: [skill:firecrawl]
 ```

@@ -8,8 +8,12 @@ default_dirs:
   prompts:
     - default: .claude/commands/
     - global: ~/.claude/commands/
+  plugins:
+    - default: .claude/plugins/
+    - global: ~/.claude/plugins/
 
 library:
   skills: []
   agents: []
   prompts: []
+  plugins: []
