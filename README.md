@@ -1,12 +1,12 @@
 # The Library
 
-A meta-skill for private-first distribution of agentics (skills, agents, and prompts) across agents, devices, and teams.
+A meta-skill for private-first distribution of agentics (skills, agents, prompts, and plugins) across agents, devices, and teams.
 
 ![The Library](images/10_meta_skill.svg)
 
 ## Who This Is For
 
-If you're an engineer working on 10+ codebases with agents and you're building specialized private skills, agents, and prompts — this was made for you.
+If you're an engineer working on 10+ codebases with agents and you're building specialized private skills, agents, prompts, and plugins — this was made for you.
 
 If you work in one or two repos, you don't need this. If you install skills from the public internet without reviewing them, this isn't for you either.
 
@@ -16,7 +16,7 @@ The Library solves a specific problem: you've built powerful agentics scattered 
 
 The Library is a single skill whose only job is to manage other skills. It's a catalog of references — local file paths and GitHub repo URLs — that point to where your agentics live. Nothing is copied or installed until you ask for it.
 
-Think of it as a `package.json` for agent capabilities — but instead of packages, you're managing skills, agents, and prompts. Instead of a registry, you're pointing at your own private GitHub repos and local paths.
+Think of it as a `package.json` for agent capabilities — but instead of packages, you're managing skills, agents, prompts, and plugins. Instead of a registry, you're pointing at your own private GitHub repos and local paths.
 
 **This is a pure agent application.** There are no scripts, no CLIs, no dependencies, no build tools. The entire application is encoded in `SKILL.md` and a set of cookbook instructions that teach the agent exactly what to do. The agent IS the runtime. This matters because:
 
@@ -269,10 +269,3 @@ just search "keyword"
 | **Prompts**     | Orchestration — coordinate skills and agents   |
 | **Justfile**    | Terminal access without an interactive session |
 | **The Library** | Distribution across devices, teams, and agents |
-
-## Master Agentic Coding
-> Prepare for the future of software engineering
-
-Agentic Engineering is a NEW SKILL for software engineers. And soon it will be a required skill for software engineers. Master it before the masses with [Tactical Agentic Coding](https://agenticengineer.com/tactical-agentic-coding?y=tlibms)
-
-Follow the [IndyDevDan YouTube channel](https://www.youtube.com/@indydevdan) to improve your agentic coding advantage.
