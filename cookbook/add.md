@@ -55,6 +55,13 @@ Read `library.yaml`, add the new entry under the correct section:
 - For prompts reference the `.../<prompt name>.md` file (installed to `.claude/commands/`),
 - Remember we'll be adding a absolute path or a github url (https or ssh)
 
+### 5.5. Offer Collection Membership
+If `collections` exists in `library.yaml` and is non-empty:
+- Show the existing collections and their items
+- Ask the user: "Add **<name>** to any collections?"
+- If the user picks one or more collections, append the entry's name to the `items` list of each specified collection in `library.yaml`
+- If the user declines, continue without changes
+
 ### 6. Commit and Push
 ```bash
 cd <LIBRARY_SKILL_DIR>

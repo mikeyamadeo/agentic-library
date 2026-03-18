@@ -25,6 +25,7 @@ git pull
   - Entry `description`
 - A match is any entry where the keyword appears as a substring in either field
 - Collect all matches across all types
+- Also match against collection names in the `collections` section. If a collection name matches, include it in results with type `collection` and show the item count (total resolved items including nested includes)
 
 ### 4. Display Results
 
@@ -37,6 +38,7 @@ If matches found, format as:
 |------|------|-------------|--------|
 | skill | matching-skill | description... | source... |
 | agent | matching-agent | description... | source... |
+| collection | matching-collection | 4 items | — |
 ```
 
 If no matches:

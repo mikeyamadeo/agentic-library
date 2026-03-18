@@ -10,6 +10,16 @@ default_dirs:
     - global: ~/.claude/commands/
 
 library:
-  skills: []
+  skills:
+    - name: interview-me
+      source: https://github.com/mikeyamadeo/aos-lib-core/blob/main/skills/interview-me/SKILL.md
+    - name: research
+      source: https://github.com/mikeyamadeo/aos-lib-core/blob/main/skills/research/SKILL.md
   agents: []
   prompts: []
+
+collections:
+  core:
+    items:
+      - interview-me
+      - research

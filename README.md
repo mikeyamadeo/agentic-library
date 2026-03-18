@@ -77,6 +77,32 @@ library:
 
 The catalog stores pointers, not copies. Skills live in their source repos. You pull on demand.
 
+### Collections
+
+Collections let you group related entries and install them together with a single command.
+
+```yaml
+collections:
+  core:
+    items:
+      - interview-me
+      - research
+  crm:
+    items:
+      - hubspot
+      - hubspot-expert
+  go-to-market:
+    includes: [core, crm]
+```
+
+Install an entire collection:
+
+```
+/library use core
+```
+
+Collections compose — `go-to-market` includes everything from `core` and `crm`. A collection can have `items` (entry names), `includes` (other collections), or both. Circular references are detected and rejected.
+
 ### Source Formats
 
 | Format             | Example                                                            |

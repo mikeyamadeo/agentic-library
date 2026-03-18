@@ -33,6 +33,7 @@ The Library is a catalog of references to your agentics. The `library.yaml` file
 | `/library remove <name>`    | Remove from catalog and optionally local |
 | `/library list`             | Show full catalog with install status    |
 | `/library sync`             | Re-pull all installed items from source   |
+| `/library use <collection>` | Install all items in a collection        |
 | `/library search <keyword>` | Find entries by keyword                  |
 
 ## Cookbook
@@ -43,7 +44,7 @@ Each command has a detailed step-by-step guide. **Read the relevant cookbook fil
 | ------- | --------------------------------------- | ----------------------------------------------------------- |
 | install | [cookbook/install.md](cookbook/install.md) | First-time setup on a new device                            |
 | add     | [cookbook/add.md](cookbook/add.md)         | User wants to register a new skill/agent/prompt in catalog  |
-| use     | [cookbook/use.md](cookbook/use.md)         | User wants to pull or refresh a skill from the catalog      |
+| use     | [cookbook/use.md](cookbook/use.md)         | User wants to pull or refresh a skill, or install a collection |
 | push    | [cookbook/push.md](cookbook/push.md)       | User improved a skill locally and wants to update the source |
 | remove  | [cookbook/remove.md](cookbook/remove.md)   | User wants to remove an entry from the catalog               |
 | list    | [cookbook/list.md](cookbook/list.md)       | User wants to see what's available and what's installed      |
@@ -105,6 +106,49 @@ The `requires` field uses typed references to avoid ambiguity:
 - `prompt:name` — references a prompt in the library catalog
 
 When resolving dependencies: look up each reference in `library.yaml`, fetch all dependencies first (recursively), then fetch the requested item.
+
+## Collections
+
+Collections let you install a group of related entries with a single command. They live in a top-level `collections` section in `library.yaml`.
+
+### Schema
+
+```yaml
+collections:
+  <collection-name>:
+    items:       # optional — list of entry names (plain names, not typed refs)
+      - skill-a
+      - agent-b
+    includes:    # optional — list of other collection names to compose
+      - other-collection
+```
+
+- `items` — plain entry names. Each name is resolved by scanning all flat lists (`skills`, `agents`, `prompts`). If a name appears in multiple types, all matches are installed.
+- `includes` — other collection names. Resolved recursively. Circular references are detected and produce an error.
+- A collection can have just `items`, just `includes`, or both.
+
+### Resolution Order
+
+When `/library use <name>` is invoked:
+1. Look up `<name>` as an entry in the flat lists first
+2. If no entry match, check if `<name>` is a collection key
+3. If it's a collection, resolve all included items and install them
+
+### Composition
+
+Collections compose via `includes`. For example:
+
+```yaml
+collections:
+  core:
+    items: [interview-me, research]
+  crm:
+    items: [hubspot, hubspot-expert]
+  go-to-market:
+    includes: [core, crm]
+```
+
+`/library use go-to-market` installs all items from `core` and `crm`.
 
 ## Target Directories
 
@@ -187,4 +231,17 @@ library:
     - name: commit-message
       description: Standardized commit message format for all projects
       source: https://github.com/myorg/team-prompts/blob/main/prompts/commit-message.md
+
+collections:
+  core:
+    items:
+      - meta-skill
+      - firecrawl
+  video:
+    items:
+      - green-screen-captions
+      - video-processor
+      - caption-style
+  all-tools:
+    includes: [core, video]
 ```

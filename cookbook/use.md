@@ -22,6 +22,36 @@ git pull
 - If multiple matches, show them and ask the user to pick one
 - If no match, tell the user and suggest `/library search`
 
+### 2.5. Check Collections
+If no entry was found in Step 2, check if the name matches a key in `collections`.
+
+If it matches a collection:
+1. **Resolve** the collection to a flat list of entry names:
+   - Start with an empty `visited` set to track collections being resolved
+   - Add the current collection name to `visited`
+   - If `includes` exists → recursively resolve each included collection
+     - Before recursing, check if the included collection is already in `visited`. If so, error: `"Circular collection reference: A → B → A"` (show the actual cycle path)
+     - Pass the `visited` set through recursive calls
+   - If `items` exists → append those names to the resolved list
+   - Deduplicate the final list (preserve order, remove later duplicates)
+2. **Look up** each resolved name across all flat lists (`library.skills`, `library.agents`, `library.prompts`). If a name matches entries in multiple types, include all matches. If a name has no match in any list, warn: `"Warning: '<name>' not found in catalog — skipping"` and continue.
+3. **Show** the resolved list and confirm with user:
+   ```
+   Collection "<name>" contains N items:
+   - skill: hubspot
+   - agent: hubspot-expert
+   Install all? (y/n)
+   ```
+4. **Install** each entry by running Steps 3–7 of this cookbook for each resolved entry.
+5. **Summary** table when done:
+   ```
+   | Type | Name | Status |
+   |------|------|--------|
+   | skill | hubspot | installed |
+   | agent | hubspot-expert | installed |
+   ```
+6. Return (do not fall through to Step 3).
+
 ### 3. Resolve Dependencies
 If the entry has a `requires` field:
 - For each typed reference (`skill:name`, `agent:name`, `prompt:name`):

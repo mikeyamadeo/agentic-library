@@ -30,6 +30,12 @@ Show the entry details and ask:
 - Remove the entry from the appropriate section (`library.skills`, `library.agents`, or `library.prompts`)
 - If other entries depend on this one (via `requires`), warn the user before proceeding
 
+### 4.5. Clean Collection References
+After removing the entry from `library.yaml`, scan all collections for references to the removed name in their `items` lists.
+- If found, warn the user: `"<name>" is referenced in collection(s): <list>`
+- Ask: "Remove from these collections too?"
+- If yes, remove the name from each collection's `items` list in `library.yaml`
+
 ### 5. Delete Local Copy (if requested)
 If the user confirmed local deletion:
 - Check the default directory for the type (from `default_dirs`)

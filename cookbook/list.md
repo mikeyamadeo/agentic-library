@@ -48,8 +48,25 @@ Format the output as a table grouped by type:
 
 If a section is empty, show: `No <type> in catalog.`
 
+### 4.5. Display Collections
+If `collections` exists in `library.yaml` and is non-empty, display a Collections table after the type-grouped tables:
+
+```
+## Collections
+
+| Collection | Items | Includes |
+|------------|-------|----------|
+| core | interview-me, research | — |
+| crm | hubspot, hubspot-expert | — |
+| go-to-market | — | core, crm |
+```
+
+- Show `—` for empty `items` or `includes` fields
+- List items and includes as comma-separated values
+
 ### 5. Summary
 At the bottom, show:
 - Total entries in catalog
 - Total installed locally
 - Total not installed
+- Total collections
