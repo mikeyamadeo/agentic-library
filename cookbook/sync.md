@@ -1,7 +1,7 @@
 # Sync All Installed Items
 
 ## Context
-Refresh every locally installed skill, agent, and prompt by re-pulling from its source. A fast, lazy "make sure everything is up to date" command.
+Refresh every locally installed skill, agent, prompt, and plugin by re-pulling from its source. A fast, lazy "make sure everything is up to date" command.
 
 ## Steps
 
@@ -14,11 +14,11 @@ git pull
 
 ### 2. Read the Catalog
 - Read `library.yaml`
-- Parse all entries from `library.skills`, `library.agents`, and `library.prompts`
+- Parse all entries from `library.skills`, `library.agents`, `library.prompts`, and `library.plugins`
 
 ### 3. Find All Installed Items
 For each entry in the catalog:
-- Determine the type (skill, agent, prompt) and corresponding directories from `default_dirs`
+- Determine the type (skill, agent, prompt, plugin) and corresponding directories from `default_dirs` (including `default_dirs.plugins` for plugins)
 - Check if a directory or file matching the entry name exists in the **default** directory
 - Check if a directory or file matching the entry name exists in the **global** directory
 - Search recursively for name matches
@@ -69,8 +69,30 @@ For each installed entry, fetch the latest from its source:
   git clone --depth 1 --branch <branch> git@github.com:<org>/<repo>.git "$tmp_dir"
   ```
 
+**If type is `plugin`:**
+
+Use the same directory-level copy as use.md:
+
+**Local source:**
+```bash
+rsync -a --exclude '.venv' --exclude 'node_modules' --exclude '.env' --exclude '__pycache__' <source_directory>/ <target_directory>/<name>/
+```
+
+**GitHub source:**
+```bash
+tmp_dir=$(mktemp -d)
+git clone --depth 1 --branch <branch> https://github.com/<org>/<repo>.git "$tmp_dir"
+rsync -a --exclude '.venv' --exclude 'node_modules' --exclude '.env' --exclude '__pycache__' "$tmp_dir/<dir_path>/" <target_directory>/<name>/
+rm -rf "$tmp_dir"
+```
+
+Then re-run post-install conventions (idempotent — ensures deps match refreshed source):
+- `pyproject.toml` → `uv sync`
+- `package.json` → `npm install`
+- `.env.example` → only prompt if `.env` is missing (preserve existing)
+
 ### 5. Resolve Dependencies
-For each installed entry that has a `requires` field:
+For each installed entry that has a `requires` field (typed references: `skill:name`, `agent:name`, `prompt:name`, `plugin:name`):
 - Check if each dependency is also installed
 - If a dependency is not installed, pull it as well
 - Process dependencies before the items that require them
@@ -85,6 +107,7 @@ Display a summary table:
 |------|------|--------|
 | skill | skill-name | refreshed |
 | agent | agent-name | refreshed |
+| plugin | plugin-name | refreshed (post-install: deps updated) |
 | skill | other-skill | failed: <reason> |
 
 Synced: X items

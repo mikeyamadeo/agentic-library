@@ -14,11 +14,11 @@ git pull
 
 ### 2. Read the Catalog
 - Read `library.yaml`
-- Parse all entries from `library.skills`, `library.agents`, and `library.prompts`
+- Parse all entries from `library.skills`, `library.agents`, `library.prompts`, and `library.plugins`
 
 ### 3. Check Install Status
 For each entry:
-- Determine the type and corresponding default/global directories from `default_dirs`
+- Determine the type and corresponding default/global directories from `default_dirs` (including `default_dirs.plugins` for plugins)
 - Check if a directory matching the entry name exists in the **default** directory
 - Check if a directory matching the entry name exists in the **global** directory
 - Search recursively for name matches
@@ -44,6 +44,11 @@ Format the output as a table grouped by type:
 | Name | Description | Source | Status |
 |------|-------------|--------|--------|
 | prompt-name | prompt-description | github.com/... | not installed |
+
+## Plugins
+| Name | Description | Source | Status |
+|------|-------------|--------|--------|
+| plugin-name | plugin-description | /local/path/... | installed (default) |
 ```
 
 If a section is empty, show: `No <type> in catalog.`
